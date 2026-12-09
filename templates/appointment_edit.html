@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование записи</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .panel {
+            max-width: 650px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        input, select, textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #176b87;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        a { color: #176b87; }
+
+        .price-box {
+            padding: 18px;
+            margin: 10px 0 20px;
+            background: #eaf2f5;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #176b87;
+        }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <h1>Редактирование записи</h1>
+
+    <form method="POST"
+          action="{{ url_for('update_appointment', appointment_id=appointment[0]) }}">
+
+        <label>Пациент:</label>
+        <select name="patient_id" id="patient" required>
+            {% for p in patients %}
+            <option value="{{ p[0] }}"
+                    data-category="{{ p[4] }}"
+                    data-discount="{{ p[5] }}"
+                {% if p[0] == appointment[1] %}selected{% endif %}>
+                {{ p[1] }} {{ p[2] }} {{ p[3] or '' }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Врач:</label>
+        <select name="doctor_id" required>
+            {% for d in doctors %}
+            <option value="{{ d[0] }}"
+                {% if d[0] == appointment[2] %}selected{% endif %}>
+                {{ d[1] }} {{ d[2] }} {{ d[3] or '' }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Услуга:</label>
+        <select name="service_id" id="service" required>
+            {% for s in services %}
+            <option value="{{ s[0] }}"
+                    data-price="{{ s[2] }}"
+                {% if s[0] == appointment[3] %}selected{% endif %}>
+                {{ s[1] }} — {{ "%.2f"|format(s[2]) }} руб.
+            </option>
+            {% endfor %}
+        </select>
+
+        <div class="price-box">
+            <div>Категория пациента: <strong id="category">—</strong></div>
+            <div>Стоимость услуги: <strong id="base-price">0.00</strong> руб.</div>
+            <div>Скидка: <strong id="discount">0</strong>%</div>
+            <div class="total">
+                Итого: <span id="final-price">0.00</span> руб.
+            </div>
+        </div>
+
+        <label>Дата и время:</label>
+        <input type="datetime-local"
+               name="appointment_datetime"
+               value="{{ appointment[4].strftime('%Y-%m-%dT%H:%M') }}"
+               required>
+
+        <label>Статус:</label>
+        <select name="status" required>
+            {% for status in ['Запланирован', 'Завершен', 'Отменен', 'Не явился'] %}
+            <option value="{{ status }}"
+                {% if status == appointment[5] %}selected{% endif %}>
+                {{ status }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Примечание:</label>
+        <textarea name="notes" rows="4">{{ appointment[6] or '' }}</textarea>
+
+        <button type="submit">Сохранить изменения</button>
+    </form>
+
+    <p><a href="{{ url_for('appointments_page') }}">Вернуться к записям</a></p>
+</div>
+
+<script>
+    function calculatePrice() {
+        const patient = document.getElementById("patient");
+        const service = document.getElementById("service");
+
+        const patientOption = patient.options[patient.selectedIndex];
+        const serviceOption = service.options[service.selectedIndex];
+
+        const category = patientOption.dataset.category || "Обычный";
+        const discount = parseFloat(patientOption.dataset.discount) || 0;
+        const price = parseFloat(serviceOption.dataset.price) || 0;
+
+        const finalPrice = price * (1 - discount / 100);
+
+        document.getElementById("category").textContent = category;
+        document.getElementById("base-price").textContent = price.toFixed(2);
+        document.getElementById("discount").textContent = discount;
+        document.getElementById("final-price").textContent =
+            finalPrice.toFixed(2);
+    }
+
+    document.getElementById("patient").addEventListener("change", calculatePrice);
+    document.getElementById("service").addEventListener("change", calculatePrice);
+
+    calculatePrice();
+</script>
+
+</body>
+</html>

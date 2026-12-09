@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание администратора</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .box {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            width: 340px;
+            box-shadow: 0 5px 20px #00000012;
+        }
+
+        h2 {
+            color: #173b63;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #176b87;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Создание администратора</h2>
+        <p>Придумайте логин и пароль для входа в клинику.</p>
+
+        <form method="POST">
+            <input type="text" name="username"
+                   placeholder="Логин" required>
+
+            <input type="password" name="password"
+                   placeholder="Пароль (минимум 8 символов)"
+                   minlength="8" required>
+
+            <button type="submit">Создать администратора</button>
+        </form>
+    </div>
+</body>
+</html>

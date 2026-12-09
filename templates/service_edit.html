@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование услуги</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .panel {
+            max-width: 650px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+        }
+        input, textarea, select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+        button {
+            padding: 12px 20px;
+            background: #176b87;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        a { color: #176b87; }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <h1>Редактирование услуги</h1>
+
+    <form method="POST"
+          action="{{ url_for('update_service', service_id=service[0]) }}">
+
+        <label>Название услуги:</label>
+        <input name="name" value="{{ service[1] }}" required>
+
+        <label>Описание:</label>
+        <textarea name="description" rows="4">{{ service[2] or '' }}</textarea>
+        <label>Стоимость услуги (руб.):</label>
+<input
+    type="number"
+    name="price"
+    min="0"
+    step="0.01"
+    value="{{ service[4] }}"
+    required
+>
+
+        <label>Статус:</label>
+        <select name="is_active">
+            <option value="true"
+                {% if service[3] %}selected{% endif %}>
+                Активна
+            </option>
+            <option value="false"
+                {% if not service[3] %}selected{% endif %}>
+                Неактивна
+            </option>
+        </select>
+
+        <button type="submit">Сохранить изменения</button>
+    </form>
+
+    <p><a href="{{ url_for('services_page') }}">Вернуться к услугам</a></p>
+</div>
+
+</body>
+</html>

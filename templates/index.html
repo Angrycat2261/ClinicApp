@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Медицинская клиника</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(135deg, #173b63, #176b87);
+            color: white;
+            padding: 30px 45px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+        }
+
+        header p {
+            margin: 0;
+            color: #dbeafe;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: auto;
+            padding: 35px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 25px 0 40px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #0000000a;
+            border-left: 5px solid #176b87;
+        }
+
+        .card h3 {
+            margin: 0;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .number {
+            font-size: 38px;
+            font-weight: bold;
+            margin: 15px 0 5px;
+            color: #173b63;
+        }
+
+        .card p {
+            margin-bottom: 0;
+            color: #94a3b8;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .menu a {
+            display: block;
+            padding: 24px;
+            background: white;
+            border-radius: 14px;
+            text-decoration: none;
+            color: #173b63;
+            font-weight: bold;
+            box-shadow: 0 4px 15px #0000000a;
+            transition: 0.2s;
+        }
+
+        .menu a:hover {
+            transform: translateY(-4px);
+            background: #eaf2f8;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #0000000a;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .empty {
+            color: #94a3b8;
+            padding: 20px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 600px) {
+            header { padding: 25px 20px; }
+            main { padding: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+
+
+<header style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:20px;
+">
+    <div>
+        <h1>🏥 Медицинская клиника</h1>
+        <p>Информационная система учёта услуг и записей пациентов</p>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:15px;">
+        <span style="color:#dbeafe;">
+            👤 {{ session.get('username', 'Администратор') }}
+        </span>
+
+        <a href="{{ url_for('logout') }}"
+           style="
+               background:white;
+               color:#dc2626;
+               padding:11px 20px;
+               border-radius:8px;
+               text-decoration:none;
+               font-weight:bold;
+               transition:0.2s;
+           ">
+            Выйти ↗
+        </a>
+    </div>
+</header>
+
+
+<main>
+
+    <h2>Главная панель</h2>
+    <p>Общая информация о работе клиники</p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>👥 Пациенты</h3>
+            <div class="number">{{ patients_count }}</div>
+            <p>Всего пациентов</p>
+        </div>
+
+        <div class="card">
+            <h3>👨‍⚕️ Врачи</h3>
+            <div class="number">{{ doctors_count }}</div>
+            <p>Всего врачей</p>
+        </div>
+
+        <div class="card">
+            <h3>🏥 Услуги</h3>
+            <div class="number">{{ services_count }}</div>
+            <p>Всего услуг</p>
+        </div>
+
+        <div class="card">
+            <h3>📅 Записи</h3>
+            <div class="number">{{ appointments_count }}</div>
+            <p>Всего записей на приём</p>
+        </div>
+
+    </div>
+
+    <h2>Разделы системы</h2>
+
+    <div class="menu">
+        <a href="/patients">👥 Пациенты →</a>
+        <a href="/doctors">👨‍⚕️ Врачи →</a>
+        <a href="/services">🏥 Услуги →</a>
+        <a href="/appointments">📅 Записи на приём →</a>
+        <a href="/reports">📊 Отчёты и статистика →</a>
+        {% if session.get('role') == 'admin' %}
+<a href="{{ url_for('employees') }}">👤 Сотрудники →</a>
+{% endif %}
+    </div>
+
+    <div class="panel">
+        <h2>Последние записи на приём</h2>
+
+        {% if recent_appointments %}
+        <table>
+            <tr>
+                <th>Пациент</th>
+                <th>Врач</th>
+                <th>Услуга</th>
+                <th>Дата</th>
+                <th>Статус</th>
+            </tr>
+
+            {% for a in recent_appointments %}
+            <tr>
+                <td>{{ a[0] }}</td>
+                <td>{{ a[1] }}</td>
+                <td>{{ a[2] }}</td>
+                <td>{{ a[3].strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>{{ a[4] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p class="empty">Пока нет записей на приём.</p>
+        {% endif %}
+    </div>
+
+</main>
+
+<footer>
+    Медицинская клиника · Система учёта услуг
+</footer>
+
+</body>
+</html>

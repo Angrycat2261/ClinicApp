@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Услуги клиники</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .container { max-width: 1200px; margin: auto; }
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        input, textarea {
+            width: 90%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+        button {
+            padding: 10px 16px;
+            background: #176b87;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        .delete-button { background: #dc3545; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background: #eaf2f5; }
+        a { color: #176b87; }
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .actions form { margin: 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>Услуги клиники</h1>
+    <p><a href="/">← Вернуться на главную</a></p>
+
+    <div class="panel">
+        <h2>Добавить услугу</h2>
+
+        <form action="/services/add" method="POST">
+            <input name="name" placeholder="Название услуги" required>
+            <br>
+            <textarea name="description"
+                      placeholder="Описание услуги" rows="4"></textarea>
+                      <label>Стоимость услуги (руб.):</label>
+<input
+    type="number"
+    name="price"
+    min="0"
+    step="0.01"
+    value="0"
+    required
+>
+            <br>
+            <button type="submit">Добавить услугу</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Список услуг</h2>
+
+        <form method="GET" action="/services">
+            <input name="search" placeholder="Поиск услуги"
+                   value="{{ search }}">
+            <button type="submit">Найти</button>
+        </form>
+
+        <table>
+            <tr>
+                <<th>№</th>
+<th>Название</th>
+<th>Описание</th>
+<th>Статус</th>
+<th>Стоимость</th>
+<th>Действия</th>
+            </tr>
+
+            {% for s in services %}
+            <tr>
+                <td>{{ s[0] }}</td>
+                <td>{{ s[1] }}</td>
+                <td>{{ s[2] or 'Нет описания' }}</td>
+                <td>{{ 'Активна' if s[3] else 'Неактивна' }}</td>
+                <td>{{ "%.2f"|format(s[4]) }} руб.</td>
+                <td>
+                    <div class="actions">
+                        <a href="{{ url_for('edit_service_page', service_id=s[0]) }}">
+                            Изменить
+                        </a>
+
+                        <form action="{{ url_for('delete_service', service_id=s[0]) }}"
+                              method="POST"
+                              onsubmit="return confirm('Удалить эту услугу?');">
+                            <button type="submit" class="delete-button">
+                                Удалить
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">Услуги не найдены.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

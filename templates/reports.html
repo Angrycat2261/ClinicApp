@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчёты клиники</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px #00000008;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: end;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #176b87;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        a { color: #176b87; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border-left: 5px solid #176b87;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 12px;
+            color: #173b63;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th { background: #eaf2f5; }
+
+        .table-wrapper { overflow-x: auto; }
+
+        @media (max-width: 600px) {
+            body { padding: 15px; }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Отчёты клиники</h1>
+    <p><a href="/">← Вернуться на главную</a></p>
+
+    <div class="panel">
+        <h2>Выбор периода</h2>
+
+        <form method="GET" action="/reports" class="filters">
+            <div>
+                <label>С даты:</label><br>
+                <input type="date" name="start_date"
+                       value="{{ start_date }}">
+            </div>
+
+            <div>
+                <label>По дату:</label><br>
+                <input type="date" name="end_date"
+                       value="{{ end_date }}">
+            </div>
+<button type="submit">Сформировать отчёт</button>
+<a href="/reports">Сбросить</a>
+
+<a href="{{ url_for('export_reports', start_date=start_date, end_date=end_date) }}"
+   style="display:inline-block; padding:12px 20px;
+          background:#16a34a; color:white;
+          border-radius:7px; text-decoration:none;">
+    📥 Скачать Excel
+</a>
+<a href="{{ url_for('export_reports_pdf', start_date=start_date, end_date=end_date) }}"
+   style="display:inline-block; padding:12px 20px;
+          background:#dc2626; color:white;
+          border-radius:7px; text-decoration:none;">
+    📄 Скачать PDF
+</a>
+
+        </form>
+    </div>
+
+    <h2>Основные показатели</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Всего приёмов</h3>
+            <div class="number">{{ total }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Завершено</h3>
+            <div class="number">{{ completed }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Отменено</h3>
+            <div class="number">{{ cancelled }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Не явились</h3>
+            <div class="number">{{ missed }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Уникальные пациенты</h3>
+            <div class="number">{{ patients_count }}</div>
+        </div>
+    </div>
+
+<div class="panel">
+    <h2>Распределение записей по статусам</h2>
+    <div style="max-width: 500px; margin: auto;">
+        <canvas id="statusChart"></canvas>
+    </div>
+</div>
+
+<script>
+    const statusChart = new Chart(
+        document.getElementById('statusChart'),
+        {
+            type: 'doughnut',
+            data: {
+                labels: ['Завершено', 'Отменено', 'Не явились', 'Запланировано'],
+                datasets: [{
+                    data: [
+                        {{ completed }},
+                        {{ cancelled }},
+                        {{ missed }},
+                        {{ total - completed - cancelled - missed }}
+                    ],
+                    backgroundColor: [
+                        '#16a34a',
+                        '#ef4444',
+                        '#f59e0b',
+                        '#3b82f6'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        }
+    );
+</script>
+
+    <div class="panel">
+        <h2>Востребованные услуги</h2>
+
+<div style="max-width: 750px; margin: 20px auto;">
+    <canvas id="servicesChart"></canvas>
+</div>
+
+<script>
+    new Chart(document.getElementById('servicesChart'), {
+        type: 'bar',
+        data: {
+            labels: [
+                {% for s in popular_services %}
+                    {{ s[0]|tojson }}{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Количество записей',
+                data: [
+                    {% for s in popular_services %}
+                        {{ s[1] }}{% if not loop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                backgroundColor: '#176b87',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+        <div class="table-wrapper">
+            <table>
+                <tr>
+                    <th>Услуга</th>
+                    <th>Количество записей</th>
+                </tr>
+
+                {% for s in popular_services %}
+                <tr>
+                    <td>{{ s[0] }}</td>
+                    <td>{{ s[1] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2">Данных пока нет.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Приёмы по врачам</h2>
+
+<div style="max-width: 750px; margin: 20px auto;">
+    <canvas id="doctorsChart"></canvas>
+</div>
+
+<script>
+    new Chart(document.getElementById('doctorsChart'), {
+        type: 'bar',
+        data: {
+            labels: [
+                {% for d in doctor_stats %}
+                    {{ d[0]|tojson }}{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Количество приёмов',
+                data: [
+                    {% for d in doctor_stats %}
+                        {{ d[1] }}{% if not loop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                backgroundColor: '#16a34a',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+        <div class="table-wrapper">
+            <table>
+                <tr>
+                    <th>Врач</th>
+                    <th>Количество приёмов</th>
+                </tr>
+
+                {% for d in doctor_stats %}
+                <tr>
+                    <td>{{ d[0] }}</td>
+                    <td>{{ d[1] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2">Данных пока нет.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+
+.venv/
+__pycache__/
+*.pyc
+.env
+app_backup.py
+clinic.backup
+requirements.py
+Text Document.txt

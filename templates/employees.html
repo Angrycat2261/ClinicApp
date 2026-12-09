@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Сотрудники клиники</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h1 { color: #1e40af; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👥 Сотрудники клиники</h1>
+<a href="{{ url_for('add_employee') }}"
+   style="
+       display:inline-block;
+       padding:12px 20px;
+       background:#176b87;
+       color:white;
+       text-decoration:none;
+       border-radius:8px;
+       font-weight:bold;
+       margin-bottom:20px;
+   ">
+    + Добавить сотрудника
+</a>
+        <p>Список зарегистрированных пользователей системы.</p>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Логин</th>
+                <th>Роль</th>
+                <th>Дата регистрации</th>
+                <th>Действия</th>
+            </tr>
+
+            {% for employee in employees %}
+            <tr>
+                <td>{{ employee[0] }}</td>
+                <td>{{ employee[1] }}</td>
+                <td>
+                    {% if employee[2] == 'admin' %}
+                        Администратор
+                    {% else %}
+                        Сотрудник
+                    {% endif %}
+                </td>
+                <td>{{ employee[3].strftime('%d.%m.%Y') if employee[3] else '-' }}</td>
+                <td>
+    <a href="{{ url_for('edit_employee', employee_id=employee[0]) }}">
+        ✏️ Редактировать
+    </a>
+    <form method="POST"
+      action="{{ url_for('delete_employee', employee_id=employee[0]) }}"
+      onsubmit="return confirm('Вы действительно хотите удалить этого сотрудника?');"
+      style="display: inline;">
+
+    <button type="submit" style="
+        background: #dc2626;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;">
+        🗑 Удалить
+    </button>
+
+</form>
+</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <a class="back" href="{{ url_for('home') }}">← Вернуться на главную</a>
+    </div>
+</body>
+</html>

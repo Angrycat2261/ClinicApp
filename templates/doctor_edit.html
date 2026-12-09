@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование врача</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .panel {
+            max-width: 650px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+        }
+        input, select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+        button {
+            padding: 12px 20px;
+            background: #176b87;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        a { color: #176b87; }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <h1>Редактирование врача</h1>
+
+    <form method="POST"
+          action="{{ url_for('update_doctor', doctor_id=doctor[0]) }}">
+
+        <label>Фамилия:</label>
+        <input name="last_name" value="{{ doctor[1] }}" required>
+
+        <label>Имя:</label>
+        <input name="first_name" value="{{ doctor[2] }}" required>
+
+        <label>Отчество:</label>
+        <input name="middle_name" value="{{ doctor[3] or '' }}">
+
+        <label>Телефон:</label>
+        <input name="phone" value="{{ doctor[4] }}" required>
+
+        <label>Email:</label>
+        <input type="email" name="email" value="{{ doctor[5] or '' }}">
+
+        <label>Дата приёма на работу:</label>
+        <input type="date" name="hire_date"
+               value="{{ doctor[6].strftime('%Y-%m-%d') if doctor[6] else '' }}"
+               required>
+
+        <label>Статус:</label>
+        <select name="is_active">
+            <option value="true"
+                {% if doctor[7] %}selected{% endif %}>
+                Работает
+            </option>
+            <option value="false"
+                {% if not doctor[7] %}selected{% endif %}>
+                Неактивен
+            </option>
+        </select>
+
+        <button type="submit">Сохранить изменения</button>
+    </form>
+
+    <p><a href="{{ url_for('doctors_page') }}">Вернуться к врачам</a></p>
+</div>
+
+</body>
+</html>

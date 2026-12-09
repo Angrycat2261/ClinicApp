@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование пациента</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        .panel {
+            max-width: 650px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+        }
+        input, select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+        button {
+            padding: 12px 20px;
+            background: #176b87;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+        a { color: #176b87; }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <h1>Редактирование пациента</h1>
+
+    <form method="POST"
+          action="{{ url_for('update_patient', patient_id=patient[0]) }}">
+
+        <label>Фамилия:</label>
+        <input name="last_name" value="{{ patient[1] }}" required>
+
+        <label>Имя:</label>
+        <input name="first_name" value="{{ patient[2] }}" required>
+
+        <label>Отчество:</label>
+        <input name="middle_name" value="{{ patient[3] or '' }}">
+
+        <label>Дата рождения:</label>
+        <input type="date" name="birth_date"
+               value="{{ patient[4].strftime('%Y-%m-%d') if patient[4] else '' }}"
+               required>
+
+        <label>Пол:</label>
+        <select name="gender">
+            <option value="">Не указан</option>
+            <option value="М" {% if patient[5] == 'М' %}selected{% endif %}>
+                Мужской
+            </option>
+            <option value="Ж" {% if patient[5] == 'Ж' %}selected{% endif %}>
+                Женский
+            </option>
+        </select>
+
+        <label>Телефон:</label>
+        <input name="phone" value="{{ patient[6] }}" required>
+
+        <label>Email:</label>
+        <input type="email" name="email" value="{{ patient[7] or '' }}">
+
+        <label>Адрес:</label>
+        <input name="address" value="{{ patient[8] or '' }}">
+        <label>Категория пациента:</label>
+<select name="category" required>
+    <option value="Обычный" {% if patient[9] == 'Обычный' %}selected{% endif %}>
+        Обычный — 0%
+    </option>
+    <option value="Студент" {% if patient[9] == 'Студент' %}selected{% endif %}>
+        Студент — 10%
+    </option>
+    <option value="Ребёнок" {% if patient[9] == 'Ребёнок' %}selected{% endif %}>
+        Ребёнок — 15%
+    </option>
+    <option value="Пенсионер" {% if patient[9] == 'Пенсионер' %}selected{% endif %}>
+        Пенсионер — 15%
+    </option>
+    <option value="Инвалидность" {% if patient[9] == 'Инвалидность' %}selected{% endif %}>
+        Человек с инвалидностью — 20%
+    </option>
+</select>
+
+        <button type="submit">Сохранить изменения</button>
+    </form>
+
+    <p><a href="{{ url_for('patients_page') }}">Вернуться к пациентам</a></p>
+</div>
+
+</body>
+</html>

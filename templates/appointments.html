@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Записи на приём</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container { max-width: 1300px; margin: auto; }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            margin: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        button {
+            padding: 10px 16px;
+            background: #176b87;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .delete-button { background: #dc3545; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th { background: #eaf2f5; }
+
+        a { color: #176b87; }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .actions form { margin: 0; }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filters input, .filters select {
+            min-width: 170px;
+            margin: 0;
+        }
+
+        .reset {
+            text-decoration: none;
+            padding: 10px;
+        }
+
+        .table-wrapper { overflow-x: auto; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>Записи на приём</h1>
+    <p><a href="/">← Вернуться на главную</a></p>
+
+    <div class="panel">
+        <h2>Создать запись</h2>
+
+        <form action="/appointments/add" method="POST">
+
+            <p>Пациент:</p>
+            <select name="patient_id" required>
+                <option value="">Выберите пациента</option>
+                {% for p in patients %}
+                <option value="{{ p[0] }}">
+                    {{ p[1] }} {{ p[2] }} {{ p[3] or '' }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <p>Врач:</p>
+            <select name="doctor_id" required>
+                <option value="">Выберите врача</option>
+                {% for d in doctors %}
+                <option value="{{ d[0] }}">
+                    {{ d[1] }} {{ d[2] }} {{ d[3] or '' }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <p>Услуга:</p>
+            <select name="service_id" required>
+                <option value="">Выберите услугу</option>
+                {% for s in services %}
+                <option value="{{ s[0] }}">{{ s[1] }}</option>
+                {% endfor %}
+            </select>
+
+            <p>Дата и время:</p>
+            <input type="datetime-local"
+                   name="appointment_datetime" required>
+
+            <p>Статус:</p>
+            <select name="status" required>
+                <option value="Запланирован">Запланирован</option>
+                <option value="Завершен">Завершен</option>
+                <option value="Отменен">Отменен</option>
+                <option value="Не явился">Не явился</option>
+            </select>
+
+            <p>Примечание:</p>
+            <textarea name="notes" rows="3"
+                      placeholder="Дополнительная информация"></textarea>
+
+            <br>
+            <button type="submit">Создать запись</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Все записи</h2>
+
+        <h3>Фильтры поиска</h3>
+
+        <form method="GET" action="/appointments" class="filters">
+
+            <input type="text"
+                   name="patient"
+                   placeholder="Имя или фамилия пациента"
+                   value="{{ filters.patient }}">
+
+            <select name="doctor">
+                <option value="">Все врачи</option>
+                {% for d in filter_doctors %}
+                <option value="{{ d[0] }}"
+                    {% if filters.doctor == d[0]|string %}selected{% endif %}>
+                    {{ d[1] }} {{ d[2] }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <select name="status">
+                <option value="">Все статусы</option>
+                {% for st in ['Запланирован', 'Завершен', 'Отменен', 'Не явился'] %}
+                <option value="{{ st }}"
+                    {% if filters.status == st %}selected{% endif %}>
+                    {{ st }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <input type="date"
+                   name="date"
+                   value="{{ filters.date }}">
+
+            <button type="submit">Найти</button>
+            <a class="reset" href="/appointments">Сбросить</a>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <tr>
+                    <th>№</th>
+                    <th>Пациент</th>
+                    <th>Врач</th>
+                    <th>Услуга</th>
+                    <th>Дата и время</th>
+                    <th>Статус</th>
+                    <th>Категория</th>
+<th>Стоимость</th>
+<th>Скидка</th>
+<th>Итого</th>
+<th>Примечание</th>
+<th>Действия</th>
+                </tr>
+
+                {% for a in appointments %}
+                <tr>
+                    <td>{{ a[0] }}</td>
+                    <td>{{ a[1] }}</td>
+                    <td>{{ a[2] }}</td>
+                    <td>{{ a[3] }}</td>
+                    <td>{{ a[4].strftime('%d.%m.%Y %H:%M') }}</td>
+                    <td>{{ a[5] }}</td>
+                    <<td>{{ a[7] }}</td>
+<td>{{ "%.2f"|format(a[8]) }} руб.</td>
+<td>{{ "%.0f"|format(a[9]) }}%</td>
+<td><strong>{{ "%.2f"|format(a[10]) }} руб.</strong></td>
+<td>{{ a[6] or '' }}</td>
+                    <td>
+                        <div class="actions">
+                            <a href="{{ url_for('edit_appointment_page', appointment_id=a[0]) }}">
+                                Изменить
+                            </a>
+
+                            <form action="{{ url_for('delete_appointment', appointment_id=a[0]) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Точно удалить эту запись?');">
+                                <button type="submit" class="delete-button">
+                                    Удалить
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="12">По заданным условиям записей нет.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
